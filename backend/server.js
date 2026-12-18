@@ -60,6 +60,7 @@ app.use('/public', express.static(path.join(__dirname, 'public')));
 app.use('/admin', express.static(path.join(__dirname, '../admin')));
 
 // API路由
+app.use('/api/portfolio', require('./routes/portfolio'));
 app.use('/api/tokens', tokenRoutes);
 app.use('/api/auth', authRoutes);
 

@@ -38,6 +38,8 @@ const config = defaultWagmiConfig({
 createWeb3Modal({
   wagmiConfig: config,
   projectId,
+  themeMode: 'dark',
+  themeVariables: { '--w3m-accent': '#b7a3ff' },
 })
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

@@ -111,16 +111,29 @@ INSERT OR IGNORE INTO supported_tokens (
 (
     'USD Coin',
     'USDC',
-    '0x833589fCD6edb6E0f4b1d19D4a2e9Eb0cE3606eB48',
+    '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
     6,
     FALSE,
     'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png',
     8453,
     TRUE,
     2,
-    'USD Coin on Base - Official bridged USDC',
-    'https://www.circle.com/en/usdc'
+    'Native USDC issued by Circle on Base',
+    'https://www.circle.com/usdc'
 );
+
+-- Repair the invalid address shipped in earlier Base USDC seed data.
+UPDATE supported_tokens
+SET contract_address = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    description = 'Native USDC issued by Circle on Base',
+    official_website = 'https://www.circle.com/usdc'
+WHERE chain_id = 8453 AND symbol = 'USDC'
+  AND contract_address = '0x833589fCD6edb6E0f4b1d19D4a2e9Eb0cE3606eB48'
+  AND NOT EXISTS (
+      SELECT 1 FROM supported_tokens AS canonical
+      WHERE canonical.chain_id = 8453
+        AND lower(canonical.contract_address) = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'
+  );
 
 -- 创建代币操作日志表（可选，用于审计）
 CREATE TABLE IF NOT EXISTS token_operation_logs (

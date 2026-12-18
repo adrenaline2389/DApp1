@@ -15,6 +15,12 @@ npm install
 npm run init-db
 ```
 
+### 钱包资产配置
+
+在 `backend/.env` 或后端部署平台的环境变量中设置 `ALCHEMY_API_KEY`，重启后端后生效。使用 Node.js 18 或更高版本。生产前端通过 `VITE_API_BASE_URL` 指向已部署后端的 `/api`，同源部署可直接使用 `/api/portfolio`。
+
+`GET /api/portfolio?address=<钱包地址>&chainId=1` 返回所选链上原生 ETH 和 ERC-20 的美元估值。Ethereum 使用 `1`，Base 使用 `8453`。同一地址、同一链缓存 60 秒。刷新失败时，`stale` 和 `updatedAt` 标识上一次成功的结果。
+
 ### 3. 启动服务器
 ```bash
 # 开发环境
