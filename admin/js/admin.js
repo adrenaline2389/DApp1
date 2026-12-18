@@ -46,6 +46,19 @@ class TokenAdmin {
         
         // 刷新按钮
         document.getElementById('refreshBtn').addEventListener('click', () => this.loadTokens());
+
+        document.getElementById('tokenTableBody').addEventListener('error', (event) => {
+            const image = event.target;
+            if (image instanceof HTMLImageElement && image.hasAttribute('data-token-icon')) {
+                image.style.display = 'none';
+                image.nextElementSibling.style.display = 'flex';
+            }
+        }, true);
+
+        document.getElementById('pagination').addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-page]');
+            if (button) this.changePage(Number(button.dataset.page));
+        });
         
         // 代币操作按钮事件委托
         document.addEventListener('click', (e) => {
@@ -414,7 +427,7 @@ class TokenAdmin {
                 </div>
                 <div class="flex space-x-1">
                     <button ${pagination.page <= 1 ? 'disabled' : ''} 
-                            onclick="tokenAdmin.changePage(${pagination.page - 1})"
+                            data-page="${pagination.page - 1}"
                             class="px-3 py-2 text-sm bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
                         上一页
                     </button>
@@ -422,7 +435,7 @@ class TokenAdmin {
                         ${pagination.page} / ${pagination.totalPages}
                     </span>
                     <button ${pagination.page >= pagination.totalPages ? 'disabled' : ''} 
-                            onclick="tokenAdmin.changePage(${pagination.page + 1})"
+                            data-page="${pagination.page + 1}"
                             class="px-3 py-2 text-sm bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
                         下一页
                     </button>
@@ -610,22 +623,13 @@ class TokenAdmin {
     // 渲染代币图标
     renderTokenIcon(token) {
         const { symbol, icon_url } = token;
-        
-        if (icon_url) {
-            return `
-                <img src="${icon_url}" alt="${symbol}" class="h-8 w-8 rounded-full mr-3"
-                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                <div class="h-8 w-8 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-xs font-bold text-white mr-3" style="display:none;">
-                    ${symbol.substring(0, 2).toUpperCase()}
-                </div>
-            `;
-        } else {
-            return `
-                <div class="h-8 w-8 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-xs font-bold text-white mr-3">
-                    ${symbol.substring(0, 2).toUpperCase()}
-                </div>
-            `;
-        }
+        return `
+            ${icon_url ? `<img data-token-icon src="${icon_url}" alt="${symbol}" class="h-8 w-8 rounded-full mr-3">` : ''}
+            <div class="h-8 w-8 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-xs font-bold text-white mr-3"
+                 ${icon_url ? 'style="display:none;"' : ''}>
+                ${symbol.substring(0, 2).toUpperCase()}
+            </div>
+        `;
     }
 }
 
